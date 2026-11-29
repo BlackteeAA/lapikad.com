@@ -60,6 +60,16 @@ function haversineMeters($lat1, $lng1, $lat2, $lng2) {
     return $R * $c;
 }
 
+// Usernames double as login IDs (login.php accepts name or email), so a new or
+// changed name must not already belong to another account. Comparison follows
+// the column collation (case-insensitive).
+function isUsernameTaken($conn, $name, $excludeUserId = 0) {
+    $stmt = $conn->prepare("SELECT 1 FROM users WHERE name=? AND id<>? LIMIT 1");
+    $stmt->bind_param("si", $name, $excludeUserId);
+    $stmt->execute();
+    return (bool)$stmt->get_result()->fetch_assoc();
+}
+
 define("REMEMBER_COOKIE_DAYS", 30);
 
 function clearRememberCookie() {

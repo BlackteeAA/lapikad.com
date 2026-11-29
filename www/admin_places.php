@@ -1,5 +1,6 @@
 <?php
 require_once "_admin.php";
+require_once "_categories.php";
 
 $msg = "";
 $msgType = "good";
@@ -71,9 +72,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 $allPlaces = $conn->query("SELECT * FROM places ORDER BY id DESC")->fetch_all(MYSQLI_ASSOC);
 
-$baseCategories = ["วัด/ศาสนา","ธรรมชาติ","ร้านค้า/ร้านอาหาร","แหล่งท่องเที่ยว","พิพิธภัณฑ์","ชุมชน","อื่นๆ"];
-$usedCategories = array_column($conn->query("SELECT DISTINCT category FROM places WHERE category IS NOT NULL AND category != ''")->fetch_all(MYSQLI_ASSOC), "category");
-$placeCategories = array_values(array_unique(array_merge($baseCategories, $usedCategories)));
+$placeCategories = placeCategoryOptions($conn);
 ?>
 <!DOCTYPE html>
 <html lang="th">

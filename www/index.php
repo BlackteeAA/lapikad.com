@@ -233,5 +233,6 @@ while ($u = $topUsers->fetch_assoc()) {
     document.querySelectorAll('.anim').forEach(el => io.observe(el));
   </script>
 
+<?php include __DIR__ . "/includes/privacy_popup.php"; ?>
 </body>
 </html>

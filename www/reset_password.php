@@ -175,5 +175,6 @@ if ($validToken && $_SERVER["REQUEST_METHOD"] === "POST") {
     </div>
   </div>
 
+<?php include __DIR__ . "/includes/privacy_popup.php"; ?>
 </body>
 </html>

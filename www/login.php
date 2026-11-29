@@ -13,15 +13,27 @@ if (isset($_SESSION["user_id"])) {
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (!csrf_verify()) redirect("login.php");
 
-    $email = strtolower(trim($_POST["email"] ?? ""));
+    // One field accepts either an email (contains "@") or a username (users.name).
+    $loginId  = trim($_POST["login"] ?? "");
     $password = $_POST["password"] ?? "";
 
-    $stmt = $conn->prepare("SELECT id, name, password_hash, role, is_banned FROM users WHERE email=?");
-    $stmt->bind_param("s", $email);
+    if (str_contains($loginId, "@")) {
+        $loginId = strtolower($loginId);
+        $stmt = $conn->prepare("SELECT id, name, password_hash, role, is_banned FROM users WHERE email=?");
+    } else {
+        // Older accounts may share a name, so check the password against every match.
+        $stmt = $conn->prepare("SELECT id, name, password_hash, role, is_banned FROM users WHERE name=?");
+    }
+    $stmt->bind_param("s", $loginId);
     $stmt->execute();
-    $user = $stmt->get_result()->fetch_assoc();
+    $candidates = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-    if ($user && password_verify($password, $user["password_hash"])) {
+    $matched = array_values(array_filter($candidates, fn($c) => password_verify($password, $c["password_hash"])));
+    $user = count($matched) === 1 ? $matched[0] : null;
+
+    if (count($matched) > 1) {
+        $msg = "มีหลายบัญชีใช้ชื่อนี้ กรุณาเข้าสู่ระบบด้วยอีเมลแทน";
+    } elseif ($user) {
         if (!empty($user["is_banned"])) {
             $msg = "บัญชีนี้ถูกระงับการใช้งาน";
         } else {
@@ -39,7 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             redirect("dashboard.php");
         }
     } else {
-        $msg = "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+        $msg = "ชื่อผู้ใช้/อีเมล หรือรหัสผ่านไม่ถูกต้อง";
     }
 } elseif (($_GET["banned"] ?? "") === "1") {
     $msg = "บัญชีนี้ถูกระงับการใช้งาน";
@@ -227,8 +239,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       <form method="post">
         <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
 
-        <label>อีเมล</label>
-        <input name="email" type="email" placeholder="กรอกอีเมล" required>
+        <label>ชื่อผู้ใช้ หรือ อีเมล</label>
+        <input name="login" type="text" placeholder="กรอกชื่อผู้ใช้หรืออีเมล" value="<?= e($_POST["login"] ?? "") ?>" autocomplete="username" autocapitalize="none" required>
 
         <label>รหัสผ่าน</label>
         <input name="password" type="password" placeholder="กรอกรหัสผ่าน" required>
@@ -249,8 +261,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         ยังไม่มีบัญชี?<a href="register.php">สมัครบัญชี</a>
       </div>
 
+      <div class="auth-bottom" style="font-size:12.5px">
+        <a href="#" data-open-privacy="privacy" style="color:#64748b;font-weight:400;margin:0">นโยบายความเป็นส่วนตัวและคุกกี้</a>
+      </div>
+
     </div>
   </div>
 
+<?php include __DIR__ . "/includes/privacy_popup.php"; ?>
 </body>
 </html>

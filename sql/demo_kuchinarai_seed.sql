@@ -36,14 +36,14 @@ INSERT INTO quests (place_id, title, description, quest_type, reward_points, tar
 
 -- 4) วนอุทยานภูผาวัว [ข้อมูล: thai-tour.com · ยังไม่มีพิกัด]
 INSERT INTO places (name, description, location_text, category, image_url, lat, lng, district, province, is_active, owner_user_id, checkin_token)
-VALUES ('วนอุทยานภูผาวัว', 'ผืนป่าราว 4,000 ไร่ในป่าสงวนแห่งชาติดงด่านแย้ ครอบคลุมภูผางัว ภูมะตูม และภูกอง มีน้ำตกและป่าอุดมสมบูรณ์ เป็นที่แรกในกาฬสินธุ์ที่พบฟอสซิลไดโนเสาร์ (พ.ศ. 2531) อยู่ติดเขตรักษาพันธุ์สัตว์ป่าภูสีฐาน', 'บ้านนาไคร้ / บ้านโคกโก่ง ต.กุดหว้า อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'ธรรมชาติ', '', NULL, NULL, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
+VALUES ('วนอุทยานภูผาวัว', 'ผืนป่าราว 4,000 ไร่ในป่าสงวนแห่งชาติดงด่านแย้ ครอบคลุมภูผางัว ภูมะตูม และภูกอง มีน้ำตกและป่าอุดมสมบูรณ์ เป็นที่แรกในกาฬสินธุ์ที่พบฟอสซิลไดโนเสาร์ (พ.ศ. 2531) อยู่ติดเขตรักษาพันธุ์สัตว์ป่าภูสีฐาน', 'บ้านนาไคร้ / บ้านโคกโก่ง ต.กุดหว้า อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'ธรรมชาติ', '', 16.533500, 104.189900, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
 SET @p_phawua = LAST_INSERT_ID();
 INSERT INTO quests (place_id, title, description, quest_type, reward_points, target_code) VALUES
 (@p_phawua, 'เช็คอินวนอุทยานภูผาวัว', 'ถ่ายรูปกับป้ายวนอุทยานภูผาวัว', 'checkin', 15, 'DEMO-KCN-PHAWUA-1');
 
 -- 5) น้ำตกตาดสูง และน้ำตกตาดยาว [ข้อมูล: thai-tour.com · ยังไม่มีพิกัด]
 INSERT INTO places (name, description, location_text, category, image_url, lat, lng, district, province, is_active, owner_user_id, checkin_token)
-VALUES ('น้ำตกตาดสูง และน้ำตกตาดยาว', 'น้ำตกในวนอุทยานภูผาวัว ห่างจากภูผางัวราว 4 กม. ตาดสูงเป็นธารหินที่น้ำไหลลดหลั่นเป็นชั้น เดินต่ออีกราว 100 เมตรถึงตาดยาว ลานหินลาดเอียงที่ชาวบ้านเรียกว่าน้ำตกสไลเดอร์ สวยที่สุดช่วงฤดูฝน', 'วนอุทยานภูผาวัว ต.กุดหว้า อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'ธรรมชาติ', '', NULL, NULL, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
+VALUES ('น้ำตกตาดสูง และน้ำตกตาดยาว', 'น้ำตกในวนอุทยานภูผาวัว ห่างจากภูผางัวราว 4 กม. ตาดสูงเป็นธารหินที่น้ำไหลลดหลั่นเป็นชั้น เดินต่ออีกราว 100 เมตรถึงตาดยาว ลานหินลาดเอียงที่ชาวบ้านเรียกว่าน้ำตกสไลเดอร์ สวยที่สุดช่วงฤดูฝน', 'วนอุทยานภูผาวัว ต.กุดหว้า อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'ธรรมชาติ', '', 16.533500, 104.189900, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
 SET @p_tadsung = LAST_INSERT_ID();
 INSERT INTO quests (place_id, title, description, quest_type, reward_points, target_code) VALUES
 (@p_tadsung, 'ถ่ายรูปน้ำตกตาดสูง', 'ถ่ายรูปธารน้ำตกตาดสูงที่ไหลลดหลั่นเป็นชั้น', 'checkin', 15, 'DEMO-KCN-TADSUNG-1'),
@@ -51,14 +51,14 @@ INSERT INTO quests (place_id, title, description, quest_type, reward_points, tar
 
 -- 6) ถ้ำฝ่ามือแดง [ข้อมูล: thai-tour.com, esan108.com · ยังไม่มีพิกัด]
 INSERT INTO places (name, description, location_text, category, image_url, lat, lng, district, province, is_active, owner_user_id, checkin_token)
-VALUES ('ถ้ำฝ่ามือแดง', 'แหล่งโบราณคดีก่อนประวัติศาสตร์ในหลืบหินทราย มีภาพเขียนสีรูปฝ่ามือสีแดงที่ทำโดยทาบมือกับผนังหินแล้วพ่นสี สำรวจพบโดยกรมศิลปากร อยู่ในย่านภูผาผึ้ง', 'ย่านภูผาผึ้ง อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'แหล่งท่องเที่ยว', '', NULL, NULL, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
+VALUES ('ถ้ำฝ่ามือแดง', 'แหล่งโบราณคดีก่อนประวัติศาสตร์ในหลืบหินทราย มีภาพเขียนสีรูปฝ่ามือสีแดงที่ทำโดยทาบมือกับผนังหินแล้วพ่นสี สำรวจพบโดยกรมศิลปากร อยู่ในย่านภูผาผึ้ง', 'ย่านภูผาผึ้ง อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'แหล่งท่องเที่ยว', '', 16.549975, 104.132448, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
 SET @p_famuedaeng = LAST_INSERT_ID();
 INSERT INTO quests (place_id, title, description, quest_type, reward_points, target_code) VALUES
 (@p_famuedaeng, 'ตามหาภาพฝ่ามือแดง', 'ถ่ายรูปภาพเขียนสีรูปฝ่ามือ (ห้ามสัมผัสผนังถ้ำ)', 'checkin', 20, 'DEMO-KCN-FAMUEDAENG-1');
 
 -- 7) ศูนย์หัตถกรรมผู้ไทยหนองห้าง [ข้อมูล: esan108.com · ยังไม่มีพิกัด]
 INSERT INTO places (name, description, location_text, category, image_url, lat, lng, district, province, is_active, owner_user_id, checkin_token)
-VALUES ('ศูนย์หัตถกรรมผู้ไทยหนองห้าง', 'กลุ่มชาวบ้านหนองห้างทอผ้าฝ้าย ผ้าไหม และจักสานไม้ไผ่ลายผ้าขิด เช่น กระติ๊บ กระเป๋า และภาชนะต่าง ๆ ห่างจากตัวอำเภอราว 10 กม. ไปตามทางหลวง 2042', 'บ้านหนองห้าง ต.หนองห้าง อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'ชุมชน', '', NULL, NULL, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
+VALUES ('ศูนย์หัตถกรรมผู้ไทยหนองห้าง', 'กลุ่มชาวบ้านหนองห้างทอผ้าฝ้าย ผ้าไหม และจักสานไม้ไผ่ลายผ้าขิด เช่น กระติ๊บ กระเป๋า และภาชนะต่าง ๆ ห่างจากตัวอำเภอราว 10 กม. ไปตามทางหลวง 2042', 'บ้านหนองห้าง ต.หนองห้าง อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'ชุมชน', '', 16.584097, 104.108213, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
 SET @p_nonghang = LAST_INSERT_ID();
 INSERT INTO quests (place_id, title, description, quest_type, reward_points, target_code) VALUES
 (@p_nonghang, 'ชมงานจักสานลายขิด', 'ถ่ายรูปงานจักสานหรือผ้าทอของกลุ่มหัตถกรรม', 'checkin', 15, 'DEMO-KCN-NONGHANG-1');
@@ -73,7 +73,7 @@ INSERT INTO quests (place_id, title, description, quest_type, reward_points, tar
 
 -- 9) วัดสิมนาโก [ข้อมูล: thai-tour.com, esan108.com · ยังไม่มีพิกัด]
 INSERT INTO places (name, description, location_text, category, image_url, lat, lng, district, province, is_active, owner_user_id, checkin_token)
-VALUES ('วัดสิมนาโก', 'วัดเก่าแก่ของบ้านนาโก อายุกว่าร้อยปี มีสิมเก่าล้อมด้วยใบเสมา 28 ใบ ประดิษฐานพระแก้วบุษราคัม และมีพิพิธภัณฑ์ท้องถิ่นเก็บโบราณวัตถุของวัด', 'บ้านนาโก อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'วัด/ศาสนา', '', NULL, NULL, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
+VALUES ('วัดสิมนาโก', 'วัดเก่าแก่ของบ้านนาโก อายุกว่าร้อยปี มีสิมเก่าล้อมด้วยใบเสมา 28 ใบ ประดิษฐานพระแก้วบุษราคัม และมีพิพิธภัณฑ์ท้องถิ่นเก็บโบราณวัตถุของวัด', 'บ้านนาโก อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'วัด/ศาสนา', '', 16.583656, 104.063640, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
 SET @p_simnako = LAST_INSERT_ID();
 INSERT INTO quests (place_id, title, description, quest_type, reward_points, target_code) VALUES
 (@p_simnako, 'ชมสิมเก่า', 'ถ่ายรูปสิมเก่าและใบเสมารอบสิม', 'checkin', 10, 'DEMO-KCN-SIMNAKO-1'),
@@ -81,14 +81,14 @@ INSERT INTO quests (place_id, title, description, quest_type, reward_points, tar
 
 -- 10) อ่างเลิงซิว [ข้อมูล: esan108.com, lemon8 · ยังไม่มีพิกัด]
 INSERT INTO places (name, description, location_text, category, image_url, lat, lng, district, province, is_active, owner_user_id, checkin_token)
-VALUES ('อ่างเลิงซิว', 'อ่างเก็บน้ำและสวนสาธารณะใกล้เมืองบัวขาว ชาวบ้านมาพักผ่อน ตกปลา และออกกำลังกาย', 'ต.บัวขาว อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'ธรรมชาติ', '', NULL, NULL, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
+VALUES ('อ่างเลิงซิว', 'อ่างเก็บน้ำและสวนสาธารณะใกล้เมืองบัวขาว ชาวบ้านมาพักผ่อน ตกปลา และออกกำลังกาย', 'ต.บัวขาว อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'ธรรมชาติ', '', 16.538333, 104.055000, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
 SET @p_loengsio = LAST_INSERT_ID();
 INSERT INTO quests (place_id, title, description, quest_type, reward_points, target_code) VALUES
 (@p_loengsio, 'พักผ่อนริมอ่าง', 'ถ่ายรูปบรรยากาศริมอ่างเลิงซิว', 'checkin', 10, 'DEMO-KCN-LOENGSIO-1');
 
 -- 11) ภูน้ำจั้น (แหล่งฟอสซิลปลาโบราณ) [ข้อมูล: esan108.com · ยังไม่มีพิกัด]
 INSERT INTO places (name, description, location_text, category, image_url, lat, lng, district, province, is_active, owner_user_id, checkin_token)
-VALUES ('ภูน้ำจั้น (แหล่งฟอสซิลปลาโบราณ)', 'แหล่งขุดค้นในวนอุทยานภูน้ำจั้น พบฟอสซิลปลาโบราณราว 200 ตัว มีการขุดค้นตั้งแต่ พ.ศ. 2544', 'วนอุทยานภูน้ำจั้น อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'ธรรมชาติ', '', NULL, NULL, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
+VALUES ('ภูน้ำจั้น (แหล่งฟอสซิลปลาโบราณ)', 'แหล่งขุดค้นในวนอุทยานภูน้ำจั้น พบฟอสซิลปลาโบราณราว 200 ตัว มีการขุดค้นตั้งแต่ พ.ศ. 2544', 'วนอุทยานภูน้ำจั้น อ.กุฉินารายณ์ จ.กาฬสินธุ์', 'ธรรมชาติ', '', 16.658838, 104.018528, 'กุฉินารายณ์', 'กาฬสินธุ์', 1, NULL, NULL);
 SET @p_namchan = LAST_INSERT_ID();
 INSERT INTO quests (place_id, title, description, quest_type, reward_points, target_code) VALUES
 (@p_namchan, 'ชมแหล่งฟอสซิลปลา', 'ถ่ายรูปจุดขุดค้นหรือป้ายแหล่งฟอสซิลปลาโบราณ', 'checkin', 20, 'DEMO-KCN-NAMCHAN-1');

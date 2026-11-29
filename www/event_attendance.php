@@ -41,16 +41,24 @@ foreach ($events as &$ev) {
 }
 unset($ev);
 
-// Class filter options, natural order.
-$classes = array_values(array_unique(array_filter(array_map(fn($s) => splitClassRoom($s["class_room"] ?? "")[1] ?? splitClassRoom($s["class_room"] ?? "")[0], $students))));
-usort($classes, "strnatcmp");
+// Class filter options: [grade => [room => student count]], natural order. The filter
+// takes either a whole grade ("ม.1") or one room ("ม.1/2").
+$gradeRooms = [];
+foreach ($students as $s) {
+    [$g, $r] = splitClassRoom($s["class_room"] ?? "");
+    if ($g === null) continue;
+    $gradeRooms[(string)$g][(string)($r ?? $g)] = ($gradeRooms[(string)$g][(string)($r ?? $g)] ?? 0) + 1;
+}
+uksort($gradeRooms, "strnatcmp");
+foreach ($gradeRooms as &$rs) uksort($rs, "strnatcmp");
+unset($rs);
 $classFilter = trim($_GET["class"] ?? "");
 $sort        = ($_GET["sort"] ?? "low") === "class" ? "class" : "low";
 
 $shown = array_values(array_filter($students, function ($s) use ($classFilter) {
     if ($classFilter === "") return true;
     [$g, $r] = splitClassRoom($s["class_room"] ?? "");
-    return ($r ?? $g) === $classFilter;
+    return ($r ?? $g) === $classFilter || $g === $classFilter;
 }));
 $byClass = function ($a, $b) {
     [$ga, $ra] = splitClassRoom($a["class_room"] ?? "");
@@ -283,8 +291,13 @@ endif;
       <?php if (isSiteAdmin()): ?><input type="hidden" name="school" value="<?= $schoolId ?>"><?php endif; ?>
       <select name="class" onchange="this.form.submit()">
         <option value="">ทุกชั้น (<?= count($students) ?> คน)</option>
-        <?php foreach ($classes as $c): ?>
-          <option value="<?= e($c) ?>" <?= $c === $classFilter ? "selected" : "" ?>><?= e($c) ?></option>
+        <?php foreach ($gradeRooms as $g => $rs): $g = (string)$g; ?>
+          <optgroup label="ชั้น <?= e($g) ?>">
+            <option value="<?= e($g) ?>" <?= $g === $classFilter ? "selected" : "" ?>>ทั้งชั้น <?= e($g) ?> (<?= array_sum($rs) ?> คน)</option>
+            <?php foreach ($rs as $c => $cnt): $c = (string)$c; if ($c === $g) continue; ?>
+              <option value="<?= e($c) ?>" <?= $c === $classFilter ? "selected" : "" ?>>ห้อง <?= e($c) ?> (<?= $cnt ?> คน)</option>
+            <?php endforeach; ?>
+          </optgroup>
         <?php endforeach; ?>
       </select>
       <select name="sort" onchange="this.form.submit()">

@@ -399,9 +399,14 @@ $locOf = fn($s) => trim(($s["district"] ? "อ." . $s["district"] . " " : "") . 
       </button>
     </a>
     <script>
-      if (localStorage.getItem('shop_promo_dismissed') === '1') document.getElementById('shop-promo').style.display = 'none';
+      // Closing the shop ad only hides it for this visit (sessionStorage): it shows again
+      // the next time the site is opened. Old permanent dismissals in localStorage are cleared.
+      try { localStorage.removeItem('shop_promo_dismissed'); } catch (e) {}
+      try {
+        if (sessionStorage.getItem('shop_promo_dismissed') === '1') document.getElementById('shop-promo').style.display = 'none';
+      } catch (e) {}
       function dismissShopPromo() {
-        localStorage.setItem('shop_promo_dismissed', '1');
+        try { sessionStorage.setItem('shop_promo_dismissed', '1'); } catch (e) {}
         document.getElementById('shop-promo').style.display = 'none';
       }
     </script>

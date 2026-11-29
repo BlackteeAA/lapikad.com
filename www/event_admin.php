@@ -150,10 +150,12 @@ $counts       = eventParticipantCounts($conn, $eventId);
 $lastJoinId = $participants ? max(array_map(fn($p) => intval($p["join_id"] ?? 0), $participants)) : 0;
 $lastAttId  = $participants ? max(array_map(fn($p) => intval($p["att_id"] ?? 0), $participants)) : 0;
 
-// School students who haven't come (no entry, no check-in), grouped by class.
-// All-school events (school_id NULL) have no single roster, so no list.
-$absent = $event["school_id"] !== null ? getEventAbsentStudents($conn, $eventId, intval($event["school_id"])) : null;
-$absentGroups = $absent !== null ? groupByClassRoom($absent, $absentNoClass) : [];
+// มา / ไม่มา split by grade and room (pick a grade / room, print just that one).
+// All-school events (school_id NULL) have no single roster: only people who came are listed.
+$roster   = getEventRoster($conn, $event);
+$rByGrade = [];
+foreach ($roster["groups"] as $k => $g) $rByGrade[$g["grade"]][] = (string)$k;
+$cameIn   = fn($list) => count(array_filter($list, fn($p) => $p["att"] !== null));
 
 // Check-in links / QR for this event, newest first, with how many students used each.
 $links = [];
@@ -243,7 +245,7 @@ $staff = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         <span class="adm-btn ghost" style="opacity:.5;cursor:default">ปิดการสแกนเอง</span>
       <?php endif; ?>
       <a class="adm-btn ghost" href="event_export.php?id=<?= $eventId ?>">ดาวน์โหลดรายชื่อ (Excel)</a>
-      <a class="adm-btn ghost" href="event_export_pdf.php?id=<?= $eventId ?>" target="_blank">พิมพ์ / PDF</a>
+      <a class="adm-btn ghost" href="event_export_pdf.php?id=<?= $eventId ?>" target="_blank">พิมพ์รายชื่อแยกห้อง / PDF</a>
       <button type="button" class="adm-btn ghost" onclick="toggle('manual-form')">+ เพิ่มชื่อเอง</button>
     </div>
 
@@ -373,35 +375,73 @@ $staff = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
       </div>
     </div>
 
-    <?php if ($absent !== null): ?>
     <div class="ev-section">
-      <span>ยังไม่มา (<?= count($absent) ?> คน)</span>
-      <a href="event_admin.php?id=<?= $eventId ?>#absent">รีเฟรช</a>
+      <span>มา / ไม่มา แยกชั้น · ห้อง</span>
+      <a href="event_admin.php?id=<?= $eventId ?>#rooms">รีเฟรช</a>
     </div>
-    <div class="pg-card" id="absent">
-      <?php if (!$absent): ?>
-        <div class="empty">นักเรียนในโรงเรียนมาครบทุกคน 🎉</div>
+    <div class="pg-card" id="rooms">
+      <?php if (!$roster["groups"]): ?>
+        <div class="empty"><?= $roster["hasRoster"] ? "โรงเรียนนี้ยังไม่มีนักเรียน" : "ยังไม่มีใครเข้างาน" ?></div>
       <?php else: ?>
-        <div style="font-size:12px;color:#64748b;padding:10px 0 2px">นักเรียนและสภาในโรงเรียนที่ยังไม่ได้เข้างานหรือเช็คชื่อ (รายการนี้ไม่อัปเดตสด กดรีเฟรช)</div>
-        <?php foreach ($absentGroups as $grade => $rooms): foreach ($rooms as $room => $list): ?>
-          <details class="absent-room">
-            <summary><span><?= e($room !== "" ? $room : $grade) ?></span><span class="badge closed"><?= count($list) ?> คน</span></summary>
-            <?php foreach ($list as $u): ?>
-              <div class="absent-row"><span class="no"><?= e($u["student_no"] ?? "") ?></span><?= e($u["display_name"]) ?><?= $u["school_role"] === "council" ? ' <small>(สภา)</small>' : "" ?></div>
+        <div class="rm-hint">
+          กดเลือกชั้น แล้วเลือกห้อง เพื่อดูหรือพิมพ์ PDF เฉพาะห้องนั้น (รายการนี้ไม่อัปเดตสด กดรีเฟรช)
+          <?= $roster["hasRoster"] ? "" : "<br>กิจกรรมนี้เปิดให้ทุกโรงเรียน จึงแสดงเฉพาะคนที่เข้างาน / เช็คชื่อ" ?>
+        </div>
+
+        <div class="rm-label">ชั้น</div>
+        <div class="chip-row">
+          <button type="button" class="chip on" data-grade-chip="">ทุกชั้น</button>
+          <?php foreach ($rByGrade as $grade => $keys):
+            $gl = array_merge(...array_map(fn($k) => $roster["groups"][$k]["list"], $keys)); ?>
+            <button type="button" class="chip" data-grade-chip="<?= e((string)$grade) ?>"><?= e((string)$grade) ?> <small><?= $cameIn($gl) ?>/<?= count($gl) ?></small></button>
+          <?php endforeach; ?>
+        </div>
+
+        <?php foreach ($rByGrade as $grade => $keys): if (count($keys) === 1 && $keys[0] === (string)$grade) continue; ?>
+          <div data-room-chips="<?= e((string)$grade) ?>" hidden>
+            <div class="rm-label">ห้อง</div>
+            <div class="chip-row">
+              <button type="button" class="chip on" data-room-chip="">ทั้งชั้น</button>
+              <?php foreach ($keys as $k): $l = $roster["groups"][$k]["list"]; ?>
+                <button type="button" class="chip" data-room-chip="<?= e($k) ?>"><?= e($k) ?> <small><?= $cameIn($l) ?>/<?= count($l) ?></small></button>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        <?php endforeach; ?>
+
+        <div class="seg">
+          <button type="button" class="on" data-st-tab="all">ทั้งหมด</button>
+          <button type="button" data-st-tab="in">มา</button>
+          <button type="button" data-st-tab="out">ไม่มา</button>
+        </div>
+        <a class="adm-btn primary block" id="rooms-pdf" target="_blank" href="<?= e(eventRoomPdfUrl($eventId, array_keys($roster["groups"]))) ?>">พิมพ์ / PDF · ทุกชั้น</a>
+
+        <?php foreach ($roster["groups"] as $k => $gr): $k = (string)$k; $l = $gr["list"]; $c = $cameIn($l); ?>
+          <details class="absent-room rm-block" data-grade="<?= e($gr["grade"]) ?>" data-room="<?= e($k) ?>">
+            <summary>
+              <span><?= $k === "ไม่ระบุชั้น" ? "ไม่ระบุชั้น" : "ห้อง " . e($k) ?></span>
+              <span class="badge open">มา <?= $c ?></span>
+              <?php if (count($l) - $c): ?><span class="badge rm-out">ไม่มา <?= count($l) - $c ?></span><?php endif; ?>
+            </summary>
+            <a class="rm-pdf" target="_blank" href="<?= e(eventRoomPdfUrl($eventId, [$k])) ?>" data-room-pdf="<?= e($k) ?>">พิมพ์เฉพาะห้องนี้ / PDF</a>
+            <?php foreach ($l as $p): $a = $p["att"]; ?>
+              <div class="absent-row rm-row" data-st="<?= $a ? "in" : "out" ?>">
+                <span class="no"><?= e($p["student_no"] ?? "") ?></span>
+                <span class="rm-name"><?= e($p["display_name"]) ?><?= ($p["school_role"] ?? "") === "council" ? " <small>(สภา)</small>" : "" ?></span>
+                <?php if ($a): ?>
+                  <span class="rm-st in">มา <?= e(date("H:i", strtotime($a["checked_in_at"]))) ?></span>
+                <?php elseif ($p["joined"]): ?>
+                  <span class="rm-st wait">เข้างาน รอเช็คชื่อ</span>
+                <?php else: ?>
+                  <span class="rm-st out">ไม่มา</span>
+                <?php endif; ?>
+              </div>
             <?php endforeach; ?>
+            <div class="rm-none" hidden></div>
           </details>
-        <?php endforeach; endforeach; ?>
-        <?php if ($absentNoClass): ?>
-          <details class="absent-room">
-            <summary><span>ไม่ระบุชั้น</span><span class="badge closed"><?= count($absentNoClass) ?> คน</span></summary>
-            <?php foreach ($absentNoClass as $u): ?>
-              <div class="absent-row"><span class="no"></span><?= e($u["display_name"]) ?></div>
-            <?php endforeach; ?>
-          </details>
-        <?php endif; ?>
+        <?php endforeach; ?>
       <?php endif; ?>
     </div>
-    <?php endif; ?>
 
     <?php if ($isOwner): ?>
     <div class="ev-section">ผู้ช่วยสแกน (สมาชิกสภา)</div>
@@ -524,6 +564,62 @@ $staff = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
       row.style.display = !q || row.dataset.search.includes(q) ? 'flex' : 'none';
     });
   }
+
+  // ── มา / ไม่มา by grade → room: pick one, then print just that ──
+  (function () {
+    const box = document.getElementById('rooms');
+    const pdf = document.getElementById('rooms-pdf');
+    if (!box || !pdf) return;
+    const EVENT_ID = <?= $eventId ?>;
+    const state = { grade: '', room: '', st: 'all' };
+    const showParam = { all: 'all', in: 'present', out: 'absent' };
+    const pdfUrl = rooms => 'event_export_pdf.php?id=' + EVENT_ID + '&show=' + showParam[state.st] + '&break=1'
+      + rooms.map(r => '&rooms[]=' + encodeURIComponent(r)).join('');
+    const mark = (sel, attr, val) => box.querySelectorAll(sel).forEach(b => b.classList.toggle('on', b.getAttribute(attr) === val));
+
+    function apply() {
+      mark('[data-grade-chip]', 'data-grade-chip', state.grade);
+      mark('[data-st-tab]', 'data-st-tab', state.st);
+      box.querySelectorAll('[data-room-chips]').forEach(row => {
+        row.hidden = row.dataset.roomChips !== state.grade || state.grade === '';
+        if (!row.hidden) mark('[data-room-chip]', 'data-room-chip', state.room);
+      });
+      const shown = [];
+      box.querySelectorAll('.rm-block').forEach(b => {
+        const on = (!state.grade || b.dataset.grade === state.grade) && (!state.room || b.dataset.room === state.room);
+        b.hidden = !on;
+        if (!on) return;
+        shown.push(b.dataset.room);
+        if (state.room) b.open = true;
+        let n = 0;
+        b.querySelectorAll('.rm-row').forEach(r => {
+          const vis = state.st === 'all' || r.dataset.st === state.st;
+          r.hidden = !vis;
+          if (vis) n++;
+        });
+        const none = b.querySelector('.rm-none');
+        none.hidden = n > 0;
+        none.textContent = state.st === 'out' ? 'มาครบทั้งห้อง ✓' : 'ไม่มีรายชื่อ';
+        b.querySelector('[data-room-pdf]').href = pdfUrl([b.dataset.room]);
+      });
+      pdf.href = pdfUrl(shown);
+      const what = state.room ? 'ห้อง ' + state.room : state.grade ? 'ทั้งชั้น ' + state.grade : 'ทุกชั้น';
+      const st = { all: '', in: ' (เฉพาะคนมา)', out: ' (เฉพาะคนไม่มา)' }[state.st];
+      pdf.textContent = 'พิมพ์ / PDF · ' + what + st;
+    }
+
+    box.addEventListener('click', e => {
+      const g = e.target.closest('[data-grade-chip]');
+      const r = e.target.closest('[data-room-chip]');
+      const t = e.target.closest('[data-st-tab]');
+      if (g) { state.grade = g.dataset.gradeChip; state.room = ''; }
+      else if (r) { state.room = r.dataset.roomChip; }
+      else if (t) { state.st = t.dataset.stTab; }
+      else return;
+      apply();
+    });
+    apply();
+  })();
   </script>
 </body>
 </html>

@@ -132,6 +132,32 @@ body { font-family:'Kanit',sans-serif; background:#f1f5f9!important; background-
 .absent-row { display:flex;align-items:center;gap:10px;padding:7px 0 7px 4px;font-size:13.5px;color:#334155; }
 .absent-row .no { width:26px;text-align:right;color:#94a3b8;font-size:12px;flex-shrink:0; }
 .absent-row small { color:#94a3b8; }
+
+/* มา / ไม่มา by grade → room (event_admin.php) */
+#rooms [hidden] { display:none !important; }
+.rm-hint { font-size:12px;color:#64748b;padding:10px 0 4px; }
+.rm-label { font-size:12px;font-weight:600;color:#64748b;margin:10px 0 6px; }
+.chip-row { display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none; }
+.chip-row::-webkit-scrollbar { display:none; }
+.chip { font-family:inherit;font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer;
+  border:1px solid #e2e8f0;background:#fff;color:#334155;border-radius:99px;padding:7px 14px; }
+.chip small { font-weight:400;color:#94a3b8;margin-left:2px; }
+.chip.on { background:#4f46e5;border-color:#4f46e5;color:#fff; }
+.chip.on small { color:#c7d2fe; }
+.seg { display:flex;background:#f1f5f9;border-radius:12px;padding:3px;margin:12px 0 10px; }
+.seg button { flex:1;font-family:inherit;font-size:13px;font-weight:600;border:none;background:none;color:#64748b;padding:8px 0;border-radius:9px;cursor:pointer; }
+.seg button.on { background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.1); }
+#rooms-pdf { margin-bottom:6px;text-align:center; }
+.rm-block summary { gap:6px; }
+.badge.rm-out { background:#fee2e2;color:#dc2626; }
+.rm-pdf { display:inline-block;font-size:12.5px;font-weight:600;color:#4f46e5;text-decoration:none;
+  background:#eef2ff;border-radius:8px;padding:6px 12px;margin:0 0 6px; }
+.rm-name { flex:1;min-width:0; }
+.rm-st { font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;flex-shrink:0; }
+.rm-st.in   { background:#dcfce7;color:#16a34a; }
+.rm-st.out  { background:#fee2e2;color:#dc2626; }
+.rm-st.wait { background:#fef9c3;color:#a16207; }
+.rm-none { font-size:13px;color:#94a3b8;padding:6px 0 10px 4px; }
 .rate-bar { height:6px;border-radius:99px;background:#f1f5f9;overflow:hidden;margin-top:5px; }
 .rate-bar > i { display:block;height:100%;border-radius:99px; }
 .rate-good { color:#16a34a; } .rate-bar .rate-good { background:#22c55e; }

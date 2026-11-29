@@ -1,6 +1,7 @@
 <?php
 require_once "_auth.php";
 require_once "_thai_location.php";
+require_once "_categories.php";
 
 $userId = intval($_SESSION["user_id"]);
 $role   = $_SESSION["role"] ?? "";
@@ -77,9 +78,7 @@ $myRequest = $stmt->get_result()->fetch_assoc();
 
 $showForm = !$myRequest || $myRequest["status"] === "rejected";
 
-$baseCategories = ["ร้านค้า/ร้านอาหาร","วัด/ศาสนา","ธรรมชาติ","แหล่งท่องเที่ยว","พิพิธภัณฑ์","ชุมชน","อื่นๆ"];
-$usedCategories = array_column($conn->query("SELECT DISTINCT category FROM places WHERE category IS NOT NULL AND category != ''")->fetch_all(MYSQLI_ASSOC), "category");
-$shopCategories = array_values(array_unique(array_merge($baseCategories, $usedCategories)));
+$shopCategories = placeCategoryOptions($conn, true);
 ?>
 <!DOCTYPE html>
 <html lang="th">
@@ -348,13 +347,13 @@ $shopCategories = array_values(array_unique(array_merge($baseCategories, $usedCa
               <select class="sa-select" name="category" id="f-category" required>
                 <option value="">เลือกประเภทร้านค้า</option>
                 <?php foreach ($shopCategories as $cat): ?>
-                  <option value="<?= e($cat) ?>" <?= $cat === "ร้านค้า/ร้านอาหาร" ? "selected" : "" ?>><?= e($cat) ?></option>
+                  <option value="<?= e($cat) ?>"><?= e($cat) ?></option>
                 <?php endforeach; ?>
               </select>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
             </div>
             <div class="sa-error">กรุณาเลือกประเภทร้านค้า</div>
-            <p class="sa-hint">หมวด "ร้านค้า/ร้านอาหาร" ภารกิจของร้านจะรีเฟรชให้ทำซ้ำได้ทุกวัน</p>
+            <p class="sa-hint">เลือกให้ตรงกับร้าน ลูกค้าจะค้นหาร้านจากหมวดนี้ในหน้าสถานที่</p>
           </div>
 
           <div class="sa-field">

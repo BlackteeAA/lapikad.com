@@ -1,5 +1,6 @@
 <?php
 require_once "_auth.php";
+require_once "_categories.php";
 
 $userId = intval($_SESSION["user_id"]);
 
@@ -31,6 +32,23 @@ foreach ($placeRows as $r) {
 ksort($districtsByProvince);
 foreach ($districtsByProvince as &$list) sort($list);
 unset($list);
+
+// Category chips: "ร้านค้าทั้งหมด", then shop sub-categories, then other place
+// categories, custom ones and "อื่นๆ" last. Only categories that have places.
+$isShopPlace = fn($r) => $r["owner_user_id"] !== null || isShopCategory($r["category"] ?? "");
+$catCounts = [];
+$shopCount = 0;
+foreach ($placeRows as $r) {
+    $c = trim($r["category"] ?? "");
+    if ($c !== "") $catCounts[$c] = ($catCounts[$c] ?? 0) + 1;
+    if ($isShopPlace($r)) $shopCount++;
+}
+$catOrder = array_merge(array_keys(SHOP_CATEGORY_META), array_keys(PLACE_CATEGORY_META));
+$catChips = array_values(array_filter($catOrder, fn($c) => isset($catCounts[$c]) && $c !== "อื่นๆ"));
+foreach (array_keys($catCounts) as $c) {
+    if (!in_array($c, $catOrder, true)) $catChips[] = $c;
+}
+if (isset($catCounts["อื่นๆ"])) $catChips[] = "อื่นๆ";
 ?>
 <!DOCTYPE html>
 <html lang="th">
@@ -59,15 +77,38 @@ unset($list);
     }
     .pl-search:focus-within { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
     .pl-search svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: #94a3b8; stroke-width: 2; stroke-linecap: round; }
-    .pl-search input { flex: 1; min-width: 0; border: none; outline: none; background: none; font-family: inherit; font-size: 14.5px; padding: 12px 0; color: #0f172a; }
-    .pl-search button { border: none; background: #f1f5f9; color: #64748b; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 14px; line-height: 1; display: none; }
+    /* !important: beat the global input/select theme in modern.css, which otherwise
+       draws a second box (border + background + shadow) inside the search field. */
+    .pl-search input {
+      flex: 1; min-width: 0; width: auto !important; font-family: inherit; font-size: 15px; padding: 13px 0 !important; color: #0f172a;
+      border: none !important; outline: none; background: transparent !important; box-shadow: none !important; border-radius: 0 !important;
+    }
+    .pl-search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+    .pl-search button { border: none; background: #f1f5f9; color: #64748b; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 16px; line-height: 1; display: none; flex-shrink: 0; }
+
+    /* Category chips (horizontal scroll on phones) */
+    .pl-cats { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .pl-cats::-webkit-scrollbar { display: none; }
+    .pl-cat {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px; border-radius: 999px;
+      border: 1px solid #e2e8f0; background: #fff; color: #334155; font-family: inherit; font-size: 13.5px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, color .15s;
+    }
+    .pl-cat .n { font-size: 11.5px; color: #94a3b8; font-weight: 400; }
+    .pl-cat.active { background: #0f172a; border-color: #0f172a; color: #fff; }
+    .pl-cat.active .n { color: rgba(255,255,255,.6); }
+    .pl-cat-sep { flex-shrink: 0; width: 1px; background: #e2e8f0; margin: 6px 2px; }
     .pl-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .pl-selects select {
       appearance: none; -webkit-appearance: none; width: 100%; min-width: 0; font-family: inherit; font-size: 13.5px; color: #0f172a;
       padding: 10px 30px 10px 12px; border-radius: 12px; border: 1px solid #e2e8f0;
       background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
     }
-    .pl-selects select:disabled { color: #94a3b8; background-color: #f8fafc; }
+    .pl-selects select {
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px !important;
+      border: 1px solid #e2e8f0 !important; box-shadow: none !important;
+    }
+    .pl-selects select:disabled { color: #94a3b8; background-color: #f8fafc !important; }
     .pl-count { font-size: 12.5px; color: #64748b; margin: -4px 2px 10px; }
     #no-match-msg { display: none; text-align: center; padding: 26px 10px; color: #64748b; font-size: 14px; }
 
@@ -143,10 +184,7 @@ unset($list);
       color: #475569;
     }
 
-    .cat-วัด\/ศาสนา, .cat-ชุมชน, .cat-พิพิธภัณฑ์ { background:#dcfce7; color:#15803d; }
-    .cat-ธรรมชาติ, .cat-แหล่งท่องเที่ยว        { background:#dcfce7; color:#15803d; }
-    .cat-ร้านค้า\/ร้านอาหาร                         { background:#fff7ed; color:#c2410c; }
-    .cat-อื่นๆ                                    { background:#f1f5f9; color:#475569; }
+    /* badge colours come from placeCategoryMeta() (_categories.php) */
 
     .place-body { flex: 1; min-width: 0; }
 
@@ -238,9 +276,22 @@ unset($list);
     <div class="pl-filter">
       <label class="pl-search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="search" id="pl-q" placeholder="ค้นหาชื่อร้านหรือสถานที่" autocomplete="off">
+        <input type="search" id="pl-q" placeholder="ค้นหาชื่อร้าน เมนู หรือสถานที่" autocomplete="off">
         <button type="button" id="pl-clear" aria-label="ล้าง">×</button>
       </label>
+      <?php if ($catChips): ?>
+      <div class="pl-cats" id="pl-cats" role="tablist" aria-label="หมวดหมู่">
+        <button type="button" class="pl-cat active" data-cat="">ทั้งหมด <span class="n"><?= count($placeRows) ?></span></button>
+        <?php if ($shopCount): ?>
+          <button type="button" class="pl-cat" data-cat="__shop">ร้านค้าทั้งหมด <span class="n"><?= $shopCount ?></span></button>
+        <?php endif; ?>
+        <?php $sepDone = false; foreach ($catChips as $c):
+          if (!$sepDone && !isShopCategory($c)) { $sepDone = true; echo '<span class="pl-cat-sep"></span>'; }
+          $cm = placeCategoryMeta($c); ?>
+          <button type="button" class="pl-cat" data-cat="<?= e($c) ?>"><?= e($c) ?> <span class="n"><?= $catCounts[$c] ?></span></button>
+        <?php endforeach; ?>
+      </div>
+      <?php endif; ?>
       <div class="pl-selects">
         <select id="pl-province" aria-label="จังหวัด">
           <option value="">ทุกจังหวัด</option>
@@ -272,7 +323,9 @@ unset($list);
            data-lat="<?= $p["lat"] ?: '' ?>"
            data-lng="<?= $p["lng"] ?: '' ?>"
            data-hasgps="<?= $hasGps ? '1' : '0' ?>"
-           data-name="<?= e(mb_strtolower($p["name"] . " " . ($p["category"] ?? "") . " " . ($p["location_text"] ?? ""), "UTF-8")) ?>"
+           data-name="<?= e(mb_strtolower($p["name"] . " " . ($p["category"] ?? "") . " " . ($p["location_text"] ?? "") . " " . ($p["description"] ?? ""), "UTF-8")) ?>"
+           data-cat="<?= e(trim($p["category"] ?? "")) ?>"
+           data-shop="<?= $isShopPlace($p) ? '1' : '0' ?>"
            data-province="<?= e(trim($p["province"] ?? "")) ?>"
            data-district="<?= e(trim($p["district"] ?? "")) ?>">
 
@@ -285,8 +338,8 @@ unset($list);
           </div>
 
           <div class="place-body">
-            <?php if ($p["category"]): ?>
-              <span class="cat-badge cat-<?= e($p["category"]) ?>"><?= e($p["category"]) ?></span>
+            <?php if ($p["category"]): $cm = placeCategoryMeta($p["category"]); ?>
+              <span class="cat-badge" style="background:<?= e($cm["bg"]) ?>;color:<?= e($cm["fg"]) ?>"><?= e($p["category"]) ?></span>
             <?php endif; ?>
             <h3><?= e($p["name"]) ?></h3>
             <p class="place-location">
@@ -311,7 +364,7 @@ unset($list);
 
     <div id="no-match-msg">
       ไม่พบสถานที่ที่ตรงกับการค้นหา<br>
-      <small style="color:#94a3b8">ลองเปลี่ยนคำค้นหา จังหวัด หรืออำเภอ</small>
+      <small style="color:#94a3b8">ลองเปลี่ยนคำค้นหา หมวดหมู่ จังหวัด หรืออำเภอ</small>
     </div>
 
     <div id="no-places-msg">
@@ -336,13 +389,25 @@ unset($list);
     distEl.disabled = !provEl.value || !list.length;
   }
 
+  let catSel = '';
+  const catsEl = document.getElementById('pl-cats');
+  if (catsEl) catsEl.addEventListener('click', e => {
+    const chip = e.target.closest('.pl-cat');
+    if (!chip) return;
+    catSel = chip.dataset.cat;
+    catsEl.querySelectorAll('.pl-cat').forEach(c => c.classList.toggle('active', c === chip));
+    chip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    applyFilter();
+  });
+
   function applyFilter() {
     const q = qEl.value.trim().toLowerCase();
     const pv = provEl.value, dt = distEl.value;
-    const active = q || pv || dt;
+    const active = q || pv || dt || catSel;
     let shown = 0;
     document.querySelectorAll('.place-card').forEach(card => {
       const ok = (!q || card.dataset.name.includes(q))
+              && (!catSel || (catSel === '__shop' ? card.dataset.shop === '1' : card.dataset.cat === catSel))
               && (!pv || card.dataset.province === pv)
               && (!dt || card.dataset.district === dt);
       card.style.display = ok ? '' : 'none';

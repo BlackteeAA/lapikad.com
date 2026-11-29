@@ -259,8 +259,11 @@ function notifTimeAgo($dt) {
       <a href="login.php">เข้าสู่ระบบ</a>
       <a href="register.php">สมัครสมาชิก</a>
     <?php endif; ?>
+    <a href="#" data-open-privacy="privacy">นโยบายความเป็นส่วนตัวและคุกกี้</a>
   </nav>
 </aside>
+
+<?php include __DIR__ . "/privacy_popup.php"; ?>
 
 <label for="menu-toggle" class="menu-backdrop"></label>
 

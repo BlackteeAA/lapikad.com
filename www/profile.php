@@ -30,7 +30,11 @@ if ($isLoggedIn) {
             }
         }
 
-        if ($newName !== "") {
+        if ($newName !== "" && str_contains($newName, "@")) {
+            $msg = "ชื่อผู้ใช้ห้ามมีเครื่องหมาย @";
+        } elseif ($newName !== "" && isUsernameTaken($conn, $newName, $userId)) {
+            $msg = "ชื่อผู้ใช้นี้ถูกใช้แล้ว กรุณาเลือกชื่ออื่น";
+        } elseif ($newName !== "") {
             $stmt = $conn->prepare("UPDATE users SET name=?, bio=?, avatar_url=? WHERE id=?");
             $stmt->bind_param("sssi", $newName, $newBio, $avatarUrl, $userId);
             $stmt->execute();
@@ -158,6 +162,7 @@ if ($isLoggedIn) {
     .pf-save:hover { opacity:.88; }
 
     .pf-alert { padding:12px 16px;border-radius:14px;font-size:14px;font-weight:500;margin-bottom:14px;background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0; }
+    .pf-alert.pf-error { background:#fff1f2;color:#dc2626;border-color:#fecdd3; }
 
     .pf-logout {
       display:block;width:100%;padding:14px;background:#fff1f2;color:#e11d48;
@@ -187,7 +192,7 @@ if ($isLoggedIn) {
       </div>
     </div>
 
-    <?php if ($msg): ?><div class="pf-alert"><?= e($msg) ?></div><?php endif; ?>
+    <?php if ($msg): ?><div class="pf-alert<?= $msg !== "บันทึกเรียบร้อย" ? " pf-error" : "" ?>"><?= e($msg) ?></div><?php endif; ?>
 
     <form method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">

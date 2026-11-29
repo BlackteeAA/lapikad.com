@@ -1,5 +1,6 @@
 <?php
 require_once "_admin.php";
+require_once "_categories.php";
 
 $msg = "";
 $msgType = "good";
@@ -38,9 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 $existingPlaces = $conn->query("SELECT id,name,category,location_text FROM places ORDER BY id DESC")->fetch_all(MYSQLI_ASSOC);
 
-$baseCategories = ["วัด/ศาสนา","ธรรมชาติ","ร้านค้า/ร้านอาหาร","แหล่งท่องเที่ยว","พิพิธภัณฑ์","ชุมชน","อื่นๆ"];
-$usedCategories = array_column($conn->query("SELECT DISTINCT category FROM places WHERE category IS NOT NULL AND category != ''")->fetch_all(MYSQLI_ASSOC), "category");
-$placeCategories = array_values(array_unique(array_merge($baseCategories, $usedCategories)));
+$placeCategories = placeCategoryOptions($conn);
 ?>
 <!DOCTYPE html>
 <html lang="th">
@@ -136,7 +135,7 @@ $placeCategories = array_values(array_unique(array_merge($baseCategories, $usedC
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
           </button>
         </div>
-        <p style="font-size:11.5px;color:#94a3b8;margin:-4px 0 0">หมวด "ร้านค้า/ร้านอาหาร" ภารกิจจะรีเฟรชให้ทำซ้ำได้ทุกวัน ส่วนหมวดอื่นทำได้ครั้งเดียว</p>
+        <p style="font-size:11.5px;color:#94a3b8;margin:-4px 0 0">ภารกิจทำซ้ำได้ทุกวันเฉพาะร้านที่มีเจ้าของ (สมัครผ่านระบบร้านค้า) ส่วนสถานที่ทั่วไปทำได้ครั้งเดียว</p>
         <textarea name="place_description" placeholder="รายละเอียดสถานที่"></textarea>
         <label style="font-size:13px;color:#374151">รูปภาพสถานที่</label>
         <input type="file" name="place_image" accept="image/*" style="background:#f8fafc;border:1.5px dashed #bfdbfe;padding:10px">

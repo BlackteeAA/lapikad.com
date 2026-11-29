@@ -154,6 +154,7 @@ function renderUserEntry($u, $schools, $selfId, $inSchool) {
         คะแนนปัจจุบัน
         <b>★ <?= number_format($u["points"]) ?></b>
       </div>
+      <div class="row-actions">
       <button type="button" class="pill-btn" onclick="quickAddPoints(<?= $u["id"] ?>)">เพิ่มคะแนน</button>
       <a class="pill-btn" href="admin_shop_points.php?user_id=<?= $u["id"] ?>" style="text-decoration:none">แต้มร้าน</a>
       <?php // every user, admins included, can be given a school + role
@@ -192,6 +193,7 @@ function renderUserEntry($u, $schools, $selfId, $inSchool) {
           </button>
         </form>
       <?php endif; ?>
+      </div>
     </div>
     <form method="post" id="sform-<?= $u["id"] ?>" class="adm-form school-form" style="display:none;margin:0 0 14px">
       <input type="hidden" name="action" value="set_school">
@@ -297,6 +299,26 @@ $autoOpen = $_GET["open"] ?? "";
     .no-badge {
       min-width:28px;height:28px;border-radius:8px;background:#f1f5f9;color:#475569;
       display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;
+    }
+
+    .row-actions { display:flex;align-items:center;gap:8px;flex-shrink:0; }
+    .row-actions form { display:contents; }
+    .row-info > span:first-of-type { display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+
+    /* Mobile: name + points on the first line, action buttons wrap underneath */
+    @media (max-width: 720px) {
+      .row-item { flex-wrap:wrap;gap:10px 12px; }
+      .row-item .avatar { width:40px;height:40px; }
+      .row-info strong { font-size:14.5px;line-height:1.35; }
+      .row-actions { flex-basis:100%;flex-wrap:wrap;gap:6px;padding-left:52px; }
+      .row-item .no-badge ~ .row-actions { padding-left:92px; }
+    }
+    @media (max-width: 420px) {
+      .row-actions,
+      .row-item .no-badge ~ .row-actions { padding-left:0; }
+      .row-actions { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .row-actions form { display:block;min-width:0;width:100%; }
+      .row-actions > :not(form), .row-actions form > button { width:100%;min-width:0;box-sizing:border-box;text-align:center;padding-left:6px;padding-right:6px;overflow:hidden;text-overflow:ellipsis; }
     }
 
     .cat-tabs { display:flex;gap:6px;background:#e2e8f0;border-radius:999px;padding:4px;margin-bottom:14px; }

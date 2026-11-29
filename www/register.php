@@ -14,6 +14,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if ($name === "" || $email === "" || $password === "") {
         $msg = "กรุณากรอกข้อมูลให้ครบ";
+    } elseif (str_contains($name, "@")) {
+        $msg = "ชื่อผู้ใช้ห้ามมีเครื่องหมาย @";
+    } elseif (isUsernameTaken($conn, $name)) {
+        $msg = "ชื่อผู้ใช้นี้ถูกใช้แล้ว กรุณาเลือกชื่ออื่น";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $msg = "รูปแบบอีเมลไม่ถูกต้อง";
     } elseif (mb_strlen($password) < 6) {
@@ -222,6 +226,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <label>รหัสผ่าน</label>
         <input name="password" type="password" placeholder="กรอกรหัสผ่าน" required>
 
+        <p style="font-size:13px;color:#64748b;margin:2px 0 12px;line-height:1.6">
+          การสมัครสมาชิกถือว่าคุณยอมรับ
+          <a href="#" data-open-privacy="privacy" style="color:#2563eb;font-weight:500">นโยบายความเป็นส่วนตัว</a>
+          และ
+          <a href="#" data-open-privacy="cookie" style="color:#2563eb;font-weight:500">นโยบายคุกกี้</a>
+        </p>
+
         <button class="auth-btn" type="submit">สมัครสมาชิก</button>
       </form>
 
@@ -232,5 +243,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </div>
   </div>
 
+<?php include __DIR__ . "/includes/privacy_popup.php"; ?>
 </body>
 </html>

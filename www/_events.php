@@ -445,6 +445,76 @@ function getEventAbsentStudents($conn, $eventId, $schoolId) {
     return array_values(array_filter(getSchoolStudents($conn, $schoolId), fn($u) => !isset($present[intval($u["id"])])));
 }
 
+// One event's people split by class, for the room-by-room มา / ขาด list and PDF.
+// Returns ["hasRoster" => bool, "groups" => [key => ["grade" => .., "list" => [..]]]],
+// key = room ("ม.1/2"), or the grade when no room was given, or "ไม่ระบุชั้น"; natural order.
+// Each person has "att" (attendance row or null) and "joined" (entered via link, may
+// still be waiting for check-in). Only "att" counts as มา.
+// For one school's event the roster is its students; all-school events have no fixed
+// roster, so only people who entered / checked in are listed.
+function getEventRoster($conn, $event) {
+    $eventId = intval($event["id"]);
+    $stmt = $conn->prepare("
+        SELECT u.id, u.name, u.student_name, u.class_room, u.student_no, u.school_role,
+               a.method, a.checked_in_at, s.name AS scanner_name
+        FROM event_attendances a
+        JOIN users u ON u.id = a.user_id
+        LEFT JOIN users s ON s.id = a.checked_in_by
+        WHERE a.event_id=?
+    ");
+    $stmt->bind_param("i", $eventId);
+    $stmt->execute();
+    $att = [];
+    foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) $att[intval($r["id"])] = $r;
+
+    $joined = [];
+    try {
+        $stmt = $conn->prepare("
+            SELECT u.id, u.name, u.student_name, u.class_room, u.student_no, u.school_role
+            FROM event_joins j JOIN users u ON u.id = j.user_id WHERE j.event_id=?
+        ");
+        $stmt->bind_param("i", $eventId);
+        $stmt->execute();
+        foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) $joined[intval($r["id"])] = $r;
+    } catch (mysqli_sql_exception $e) {
+        // event_joins not created yet
+    }
+
+    $hasRoster = $event["school_id"] !== null;
+    $people = [];
+    if ($hasRoster) {
+        foreach (getSchoolStudents($conn, intval($event["school_id"])) as $s) $people[intval($s["id"])] = $s;
+    }
+    // Entered / checked in but not on the roster (all-school event, teacher, moved school…).
+    foreach ($att + $joined as $uid => $r) {
+        if (!isset($people[$uid])) {
+            $people[$uid] = $r + ["display_name" => trim($r["student_name"] ?? "") !== "" ? $r["student_name"] : $r["name"]];
+        }
+    }
+    foreach ($people as $uid => &$p) {
+        $p["att"]    = $att[$uid] ?? null;
+        $p["joined"] = isset($joined[$uid]);
+    }
+    unset($p);
+
+    $groups = [];
+    foreach (groupByClassRoom(array_values($people), $noClass) as $g => $rooms) {
+        foreach ($rooms as $room => $list) {
+            $groups[(string)($room !== "" ? $room : $g)] = ["grade" => (string)$g, "list" => $list];
+        }
+    }
+    if ($noClass) {
+        usort($noClass, fn($a, $b) => strcmp($a["display_name"], $b["display_name"]));
+        $groups["ไม่ระบุชั้น"] = ["grade" => "ไม่ระบุชั้น", "list" => $noClass];
+    }
+    return ["hasRoster" => $hasRoster, "groups" => $groups];
+}
+
+// Link to the room-by-room PDF for the given rooms; $show = all | present | absent.
+function eventRoomPdfUrl($eventId, $rooms, $show = "all") {
+    return "event_export_pdf.php?" . http_build_query(["id" => intval($eventId), "rooms" => array_values($rooms), "show" => $show, "break" => 1]);
+}
+
 // Events that count toward a school's attendance: the school's own events and
 // all-school events that have already started (or, without a start time, that
 // someone was checked in to). Oldest first.
